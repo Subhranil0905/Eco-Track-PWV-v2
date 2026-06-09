@@ -1,0 +1,64 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { computeEmissions } from "./emissions";
+
+const LogInput = z.object({
+  category: z.enum(["transport", "electricity", "food", "purchase"]),
+  sub_type: z.string().min(1).max(64),
+  activity_value: z.number().positive().max(1_000_000),
+  raw_input: z.string().max(500).optional(),
+  source: z.enum(["manual", "ai"]).default("manual"),
+  activity_date: z.string().optional(),
+});
+
+export const logActivity = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => LogInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+
+    // Get user grid factor
+    const { data: profile } = await supabase
+      .from("user_profiles")
+      .select("grid_factor")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    const grid = Number(profile?.grid_factor ?? 0.475);
+    const { ef, emissions, unit } = computeEmissions(
+      data.category,
+      data.sub_type,
+      data.activity_value,
+      grid,
+    );
+
+    const { data: row, error } = await supabase
+      .from("activities")
+      .insert({
+        user_id: userId,
+        category: data.category,
+        sub_type: data.sub_type,
+        raw_input: data.raw_input ?? null,
+        activity_value: data.activity_value,
+        unit,
+        emission_factor: ef,
+        calculated_emissions: emissions,
+        source: data.source,
+        activity_date: data.activity_date ?? new Date().toISOString().slice(0, 10),
+      })
+      .select()
+      .single();
+
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const deleteActivity = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("activities").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
