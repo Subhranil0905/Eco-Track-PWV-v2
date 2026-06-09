@@ -14,7 +14,99 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activities: {
+        Row: {
+          activity_date: string
+          activity_value: number
+          calculated_emissions: number
+          category: string
+          created_at: string
+          emission_factor: number
+          id: string
+          raw_input: string | null
+          source: string
+          sub_type: string
+          unit: string
+          user_id: string
+        }
+        Insert: {
+          activity_date?: string
+          activity_value: number
+          calculated_emissions: number
+          category: string
+          created_at?: string
+          emission_factor: number
+          id?: string
+          raw_input?: string | null
+          source?: string
+          sub_type: string
+          unit: string
+          user_id: string
+        }
+        Update: {
+          activity_date?: string
+          activity_value?: number
+          calculated_emissions?: number
+          category?: string
+          created_at?: string
+          emission_factor?: number
+          id?: string
+          raw_input?: string | null
+          source?: string
+          sub_type?: string
+          unit?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_profiles: {
+        Row: {
+          country: string
+          created_at: string
+          dark_mode: boolean
+          diet: string
+          display_name: string | null
+          grid_factor: number
+          household_size: number
+          monthly_kwh: number | null
+          onboarded: boolean
+          transport: string
+          unit_preference: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          country?: string
+          created_at?: string
+          dark_mode?: boolean
+          diet?: string
+          display_name?: string | null
+          grid_factor?: number
+          household_size?: number
+          monthly_kwh?: number | null
+          onboarded?: boolean
+          transport?: string
+          unit_preference?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          dark_mode?: boolean
+          diet?: string
+          display_name?: string | null
+          grid_factor?: number
+          household_size?: number
+          monthly_kwh?: number | null
+          onboarded?: boolean
+          transport?: string
+          unit_preference?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
