@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Home, BarChart3, Plus, User } from "lucide-react";
+import { Home, BarChart3, Plus, User, Target, FlaskConical } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { LogSheet } from "@/components/LogSheet";
@@ -37,18 +37,22 @@ function AppShell() {
       </motion.div>
 
       <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
-        <div className="max-w-md mx-auto px-4 py-2 flex items-center justify-around" style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}>
+        <div
+          className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-between gap-1"
+          style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
+        >
           <TabLink to="/dashboard" icon={<Home className="h-5 w-5" />} label="Home" active={path === "/dashboard"} />
           <TabLink to="/insights" icon={<BarChart3 className="h-5 w-5" />} label="Insights" active={path === "/insights"} />
           <button
             onClick={() => setLogOpen(true)}
             aria-label="Log activity"
-            className="h-14 w-14 -mt-6 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 hover:bg-primary-light transition-colors"
+            className="h-14 w-14 -mt-6 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 hover:bg-primary-light transition-colors shrink-0"
           >
             <Plus className="h-6 w-6" />
           </button>
-          <TabLink to="/insights" icon={<BarChart3 className="h-5 w-5 opacity-0" />} label="" hidden />
-          <TabLink to="/profile" icon={<User className="h-5 w-5" />} label="Profile" active={path === "/profile"} />
+          <TabLink to="/goals" icon={<Target className="h-5 w-5" />} label="Goals" active={path === "/goals"} />
+          <TabLink to="/simulator" icon={<FlaskConical className="h-5 w-5" />} label="What-if" active={path === "/simulator"} />
+          <TabLink to="/profile" icon={<User className="h-5 w-5" />} label="You" active={path === "/profile"} />
         </div>
       </nav>
 
@@ -57,15 +61,14 @@ function AppShell() {
   );
 }
 
-function TabLink({ to, icon, label, active, hidden }: { to: string; icon: React.ReactNode; label: string; active?: boolean; hidden?: boolean }) {
-  if (hidden) return <div className="w-14" />;
+function TabLink({ to, icon, label, active }: { to: string; icon: React.ReactNode; label: string; active?: boolean }) {
   return (
     <Link
       to={to}
-      className={`flex flex-col items-center gap-0.5 px-3 py-2 min-w-[48px] min-h-[48px] transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
+      className={`flex flex-col items-center gap-0.5 flex-1 min-w-0 py-1.5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
     >
       {icon}
-      <span className="text-[10px] font-medium">{label}</span>
+      <span className="text-[10px] font-medium truncate">{label}</span>
     </Link>
   );
 }
