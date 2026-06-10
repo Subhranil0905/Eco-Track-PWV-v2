@@ -242,3 +242,63 @@ function InsightCard({ hasData }: { hasData: boolean }) {
     </div>
   );
 }
+
+function EcoTwinCard({ hasData }: { hasData: boolean }) {
+  const gen = useServerFn(generateEcoTwin);
+  const [data, setData] = useState<{ you_kg: number; twin_kg: number; delta: number; message: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function run() {
+    setLoading(true);
+    try {
+      setData(await gen());
+    } catch {
+      setData({ you_kg: 0, twin_kg: 0, delta: 0, message: "Couldn't load your EcoTwin right now." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="leaf-card mt-4 bg-gradient-to-br from-accent-soft/40 to-transparent border-accent-soft">
+      <div className="flex items-start gap-3">
+        <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+          <span className="text-base">🌱</span>
+        </div>
+        <div className="flex-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-1">Meet your EcoTwin</div>
+          {data ? (
+            <>
+              <p className="text-sm leading-relaxed italic">"{data.message}"</p>
+              {data.delta > 0 && (
+                <div className="flex items-baseline gap-4 mt-3 pt-3 border-t border-border/60">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">You</div>
+                    <div className="num-display text-lg">{data.you_kg.toFixed(0)} kg</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-primary">Twin</div>
+                    <div className="num-display text-lg text-primary">{data.twin_kg.toFixed(0)} kg</div>
+                  </div>
+                  <div className="ml-auto">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Gap</div>
+                    <div className="num-display text-lg text-accent">−{data.delta.toFixed(0)}</div>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{hasData ? "See the version of you living lighter." : "Log activities first to unlock your twin."}</p>
+              {hasData && (
+                <button onClick={run} disabled={loading} className="mt-2 text-sm font-medium text-primary hover:underline">
+                  {loading ? "Meeting your twin..." : "Reveal twin →"}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
