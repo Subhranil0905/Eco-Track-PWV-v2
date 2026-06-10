@@ -92,18 +92,83 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          action_url: string | null
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          action_url?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          action_url?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_profiles: {
         Row: {
           country: string
           created_at: string
           dark_mode: boolean
           diet: string
+          diet_styles: string[]
           display_name: string | null
           grid_factor: number
           household_size: number
           monthly_kwh: number | null
           onboarded: boolean
           transport: string
+          transport_modes: string[]
           unit_preference: string
           updated_at: string
           user_id: string
@@ -113,12 +178,14 @@ export type Database = {
           created_at?: string
           dark_mode?: boolean
           diet?: string
+          diet_styles?: string[]
           display_name?: string | null
           grid_factor?: number
           household_size?: number
           monthly_kwh?: number | null
           onboarded?: boolean
           transport?: string
+          transport_modes?: string[]
           unit_preference?: string
           updated_at?: string
           user_id: string
@@ -128,12 +195,14 @@ export type Database = {
           created_at?: string
           dark_mode?: boolean
           diet?: string
+          diet_styles?: string[]
           display_name?: string | null
           grid_factor?: number
           household_size?: number
           monthly_kwh?: number | null
           onboarded?: boolean
           transport?: string
+          transport_modes?: string[]
           unit_preference?: string
           updated_at?: string
           user_id?: string
