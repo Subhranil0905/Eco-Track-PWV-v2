@@ -8,6 +8,8 @@ import { Bell, ArrowDown, ArrowUp, Sparkles, Car, Zap, UtensilsCrossed, Shopping
 import { GLOBAL_DAILY_AVG, equivalent } from "@/lib/emissions";
 import { useServerFn } from "@tanstack/react-start";
 import { generateInsight } from "@/lib/insights.functions";
+import { generateEcoTwin } from "@/lib/ecotwin.functions";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
