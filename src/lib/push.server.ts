@@ -41,7 +41,7 @@ export async function sendPushToUser(
         const res = await fetch(s.endpoint, {
           method: req.method,
           headers: req.headers,
-          body: req.body,
+          body: req.body as BodyInit,
         });
         if (res.ok || res.status === 201) {
           sent++;
