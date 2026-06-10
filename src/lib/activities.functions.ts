@@ -51,6 +51,25 @@ export const logActivity = createServerFn({ method: "POST" })
       .single();
 
     if (error) throw new Error(error.message);
+
+    // Fire-and-forget: milestone notification on round counts (10, 25, 50, 100, ...)
+    try {
+      const { count } = await supabase
+        .from("activities")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId);
+      const milestones = new Set([10, 25, 50, 100, 250, 500, 1000]);
+      if (count && milestones.has(count)) {
+        await supabase.from("notifications").insert({
+          user_id: userId,
+          type: "milestone",
+          title: `${count} activities logged 🏆`,
+          body: "Consistency is the whole game. Keep going — your insights get sharper every week.",
+          action_url: "/insights",
+        });
+      }
+    } catch { /* non-fatal */ }
+
     return row;
   });
 

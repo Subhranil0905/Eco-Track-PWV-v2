@@ -1,15 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts";
-import { Bell, ArrowDown, ArrowUp, Sparkles, Car, Zap, UtensilsCrossed, ShoppingBag } from "lucide-react";
+import { Bell, ArrowDown, ArrowUp, Sparkles } from "lucide-react";
 import { GLOBAL_DAILY_AVG, equivalent } from "@/lib/emissions";
 import { useServerFn } from "@tanstack/react-start";
 import { generateInsight } from "@/lib/insights.functions";
 import { generateEcoTwin } from "@/lib/ecotwin.functions";
-import { Link } from "@tanstack/react-router";
+import { listNotifications } from "@/lib/notifications.functions";
+import { LogBar } from "@/components/LogBar";
+import { DashboardSkeleton } from "@/components/Skeletons";
+import { useLogSheet } from "../_app";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
@@ -26,6 +29,7 @@ type Activity = {
 
 function Dashboard() {
   const { userId } = Route.useRouteContext();
+  const { open: openLog } = useLogSheet();
 
   const { data: profile } = useQuery({
     queryKey: ["profile", userId],
@@ -35,7 +39,7 @@ function Dashboard() {
     },
   });
 
-  const { data: activities } = useQuery({
+  const { data: activities, isLoading } = useQuery({
     queryKey: ["activities7", userId],
     queryFn: async (): Promise<Activity[]> => {
       const since = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
@@ -49,6 +53,16 @@ function Dashboard() {
       return (data ?? []) as Activity[];
     },
   });
+
+  const listFn = useServerFn(listNotifications);
+  const { data: notifs } = useQuery({
+    queryKey: ["notifications-bell"],
+    queryFn: () => listFn(),
+    refetchInterval: 60_000,
+  });
+  const unread = notifs?.unread ?? 0;
+
+  if (isLoading) return <DashboardSkeleton />;
 
   const today = new Date().toISOString().slice(0, 10);
   const todayKg = (activities ?? []).filter((a) => a.activity_date === today).reduce((s, a) => s + Number(a.calculated_emissions), 0);
@@ -75,18 +89,26 @@ function Dashboard() {
 
   return (
     <div className="max-w-md mx-auto px-5 pt-8 pb-4">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-5">
         <div>
           <div className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}</div>
           <h1 className="text-2xl font-bold mt-1">{greeting}, {profile?.display_name?.split(" ")[0] ?? "friend"} 🌿</h1>
         </div>
-        <button className="h-10 w-10 rounded-full bg-surface flex items-center justify-center" aria-label="Notifications">
+        <Link to="/notifications" className="relative h-10 w-10 rounded-full bg-surface border border-border flex items-center justify-center hover:border-primary/40 transition-colors" aria-label="Notifications">
           <Bell className="h-4 w-4 text-muted-foreground" />
-        </button>
+          {unread > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-warning text-[10px] font-bold text-white flex items-center justify-center">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
+        </Link>
       </div>
 
+      {/* Log bar — primary entry */}
+      <LogBar onOpen={openLog} />
+
       {/* Today hero */}
-      <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="leaf-card">
+      <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="leaf-card mt-4">
         <div className="text-xs text-muted-foreground uppercase tracking-wider">Today's footprint</div>
         <div className="flex items-baseline gap-2 mt-2">
           <CountUp value={todayKg} className="num-display text-5xl text-foreground" />
@@ -102,14 +124,6 @@ function Dashboard() {
         </div>
         {todayKg > 0 && <div className="text-xs text-muted-foreground mt-3">{equivalent(todayKg)}</div>}
       </motion.div>
-
-      {/* Quick actions */}
-      <div className="flex gap-2 mt-5 overflow-x-auto -mx-5 px-5 pb-1 no-scrollbar">
-        <QuickAction icon={<Car className="h-4 w-4" />} label="Transport" />
-        <QuickAction icon={<Zap className="h-4 w-4" />} label="Electricity" />
-        <QuickAction icon={<UtensilsCrossed className="h-4 w-4" />} label="Food" />
-        <QuickAction icon={<ShoppingBag className="h-4 w-4" />} label="Purchase" />
-      </div>
 
       {/* Weekly chart */}
       <div className="mt-6 leaf-card-tinted">
@@ -132,13 +146,13 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Sustainability score (per category) */}
+      {/* Where it goes */}
       <div className="mt-6">
         <h2 className="font-display font-semibold mb-3">Where it goes</h2>
         {totalWeek <= 1 ? (
           <div className="leaf-card text-center py-6">
             <p className="text-sm text-muted-foreground">Your journey starts today.</p>
-            <p className="text-xs text-muted-foreground mt-1">Tap + to log your first activity.</p>
+            <p className="text-xs text-muted-foreground mt-1">Tap the bar above to log your first activity.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -174,14 +188,6 @@ function Dashboard() {
   );
 }
 
-function QuickAction({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <button className="shrink-0 flex items-center gap-2 h-10 px-4 rounded-xl bg-surface border border-border text-sm font-medium hover:border-primary/40 transition-colors">
-      {icon}{label}
-    </button>
-  );
-}
-
 function CountUp({ value, className }: { value: number; className?: string }) {
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -210,7 +216,7 @@ function InsightCard({ hasData }: { hasData: boolean }) {
     try {
       const r = await gen();
       setText(r.insight);
-    } catch (e) {
+    } catch {
       setText("Couldn't load insight right now.");
     } finally {
       setLoading(false);
