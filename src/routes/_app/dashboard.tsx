@@ -158,6 +158,18 @@ function Dashboard() {
       </div>
 
       <InsightCard hasData={(activities ?? []).length > 0} />
+      <EcoTwinCard hasData={(activities ?? []).length > 0} />
+
+      <Link
+        to="/simulator"
+        className="mt-4 leaf-card-tinted flex items-center justify-between hover:border-primary/40 transition-colors"
+      >
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-primary">What-if simulator</div>
+          <div className="text-sm text-muted-foreground mt-0.5">See the impact of one change.</div>
+        </div>
+        <span className="text-primary">→</span>
+      </Link>
     </div>
   );
 }
