@@ -2,9 +2,15 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Leaf, LogOut, Bell, ChevronRight } from "lucide-react";
+import { Leaf, LogOut, Bell, ChevronRight, Pencil } from "lucide-react";
 import { CardSkeleton } from "@/components/Skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CarbonProfileSheet } from "@/components/CarbonProfileSheet";
+import { useState } from "react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_app/profile")({
   component: Profile,
@@ -14,6 +20,8 @@ function Profile() {
   const { userId } = Route.useRouteContext();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmOut, setConfirmOut] = useState(false);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile-full", userId],
@@ -83,16 +91,34 @@ function Profile() {
           <div className="leaf-card mt-5">
             <div className="flex items-start gap-3">
               <Leaf className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-              <div className="min-w-0">
-                <div className="font-medium">Carbon profile</div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-medium">My Carbon Profile</div>
+                  <button
+                    onClick={() => setEditOpen(true)}
+                    className="text-xs font-medium text-primary hover:underline flex items-center gap-1"
+                  >
+                    <Pencil className="h-3 w-3" /> Edit
+                  </button>
+                </div>
                 <div className="text-xs text-muted-foreground mt-1">
-                  Country: {profile?.country} · Household: {profile?.household_size} · Grid: {Number(profile?.grid_factor ?? 0).toFixed(3)} kg/kWh
+                  {profile?.country?.replace("_", " ")} · Household {profile?.household_size} · Grid {Number(profile?.grid_factor ?? 0).toFixed(3)} kg/kWh
+                  {profile?.monthly_kwh ? ` · ${profile.monthly_kwh} kWh/mo` : ""}
                 </div>
                 {transports.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-3">
                     {transports.map((t) => (
                       <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground capitalize">
                         {t.replace("_", " ")}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {diets.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {diets.map((d) => (
+                      <span key={d} className="text-[11px] px-2 py-0.5 rounded-full bg-accent-soft text-primary capitalize">
+                        {d.replace("_", " ")}
                       </span>
                     ))}
                   </div>
@@ -114,9 +140,28 @@ function Profile() {
         </>
       )}
 
-      <Button onClick={signOut} variant="outline" className="w-full h-12 rounded-xl mt-6">
-        <LogOut className="h-4 w-4 mr-2" /> Sign out
+      <Button
+        onClick={() => setConfirmOut(true)}
+        variant="outline"
+        className="w-full h-12 rounded-xl mt-6 border-[#E53935] text-[#E53935] hover:bg-[#E53935]/5 hover:text-[#E53935]"
+      >
+        <LogOut className="h-4 w-4 mr-2" /> Log out
       </Button>
+
+      <CarbonProfileSheet open={editOpen} onOpenChange={setEditOpen} userId={userId} profile={profile} />
+
+      <AlertDialog open={confirmOut} onOpenChange={setConfirmOut}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Log out?</AlertDialogTitle>
+            <AlertDialogDescription>You'll need to sign back in to keep tracking.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={signOut} className="bg-[#E53935] hover:bg-[#C62828]">Log out</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

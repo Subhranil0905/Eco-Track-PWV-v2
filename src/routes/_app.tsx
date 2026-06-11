@@ -30,7 +30,7 @@ function AppShell() {
 
   return (
     <LogSheetCtx.Provider value={{ open: () => setLogOpen(true) }}>
-      <div className="min-h-screen bg-background pb-20">
+      <div className="min-h-screen bg-background pb-24">
         <motion.div
           key={path}
           initial={{ opacity: 0, y: 8 }}
@@ -42,14 +42,14 @@ function AppShell() {
 
         <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/80">
           <div
-            className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-around"
+            className="max-w-md mx-auto px-2 pt-1 pb-1.5 grid grid-cols-5 items-end"
             style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
           >
-            <TabLink to="/dashboard" icon={<Home className="h-5 w-5" />} label="Home" active={path === "/dashboard"} />
-            <TabLink to="/insights" icon={<BarChart3 className="h-5 w-5" />} label="Insights" active={path === "/insights"} />
-            <TabLink to="/goals" icon={<Target className="h-5 w-5" />} label="Goals" active={path === "/goals"} />
-            <TabLink to="/simulator" icon={<FlaskConical className="h-5 w-5" />} label="What-if" active={path === "/simulator"} />
-            <TabLink to="/profile" icon={<User className="h-5 w-5" />} label="You" active={path === "/profile"} />
+            <TabLink to="/insights" icon={<BarChart3 className="h-[22px] w-[22px]" />} label="Insights" active={path === "/insights"} />
+            <TabLink to="/goals" icon={<Target className="h-[22px] w-[22px]" />} label="Goals" active={path === "/goals"} />
+            <CenterTab to="/dashboard" active={path === "/dashboard"} />
+            <TabLink to="/simulator" icon={<FlaskConical className="h-[22px] w-[22px]" />} label="What-if" active={path === "/simulator"} />
+            <TabLink to="/profile" icon={<User className="h-[22px] w-[22px]" />} label="You" active={path === "/profile"} />
           </div>
         </nav>
 
@@ -63,10 +63,30 @@ function TabLink({ to, icon, label, active }: { to: string; icon: React.ReactNod
   return (
     <Link
       to={to}
-      className={`flex flex-col items-center gap-0.5 flex-1 min-w-0 py-1.5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
+      className={`flex flex-col items-center gap-0.5 min-w-0 h-12 justify-center transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
     >
       {icon}
       <span className="text-[10px] font-medium truncate">{label}</span>
+    </Link>
+  );
+}
+
+function CenterTab({ to, active }: { to: string; active?: boolean }) {
+  return (
+    <Link
+      to={to}
+      className="flex flex-col items-center -mt-5"
+      aria-label="Home"
+    >
+      <div
+        className={`h-14 w-14 rounded-full flex items-center justify-center transition-all ${
+          active ? "bg-primary text-primary-foreground" : "bg-primary text-primary-foreground"
+        }`}
+        style={{ boxShadow: "0 -2px 12px rgba(26,92,56,0.25), 0 6px 16px rgba(26,92,56,0.18)" }}
+      >
+        <Home className="h-7 w-7" strokeWidth={2.2} />
+      </div>
+      <span className={`text-[10px] font-medium mt-1 ${active ? "text-primary" : "text-muted-foreground"}`}>Home</span>
     </Link>
   );
 }
