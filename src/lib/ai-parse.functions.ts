@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { gatewayChat } from "./ai-gateway.server";
 import { computeEmissions } from "./emissions";
 
 const SYSTEM = `You parse plain-text descriptions of daily activities into a structured carbon-emission entry.
@@ -30,6 +29,7 @@ export const parseActivity = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
+    const { gatewayChat } = await import("./ai-gateway.server");
     const content = await gatewayChat({
       jsonMode: true,
       messages: [
