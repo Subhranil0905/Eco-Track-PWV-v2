@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { gatewayChat } from "./ai-gateway.server";
 
 const Input = z.object({
   scenario: z.enum([
@@ -48,6 +47,7 @@ export const simulateScenario = createServerFn({ method: "POST" })
 
     let narrative = `Over 30 days you'd cut ~${reductionKg.toFixed(1)} kg CO₂e — about ${annualKg.toFixed(0)} kg per year.`;
     try {
+      const { gatewayChat } = await import("./ai-gateway.server");
       narrative = (await gatewayChat({
         model: "google/gemini-2.5-flash",
         messages: [

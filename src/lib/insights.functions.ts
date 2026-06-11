@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { gatewayChat } from "./ai-gateway.server";
 
 export const generateInsight = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -28,6 +27,7 @@ export const generateInsight = createServerFn({ method: "POST" })
       .map(([k, v]) => `${k}: ${v.toFixed(1)} kg (${((v / total) * 100).toFixed(0)}%)`)
       .join(", ");
 
+    const { gatewayChat } = await import("./ai-gateway.server");
     const text = await gatewayChat({
       model: "google/gemini-2.5-flash",
       messages: [

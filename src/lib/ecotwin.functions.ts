@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { gatewayChat } from "./ai-gateway.server";
 
 export const generateEcoTwin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -32,6 +31,7 @@ export const generateEcoTwin = createServerFn({ method: "POST" })
 
     let message = `Your EcoTwin would emit ${twinTotal.toFixed(0)} kg this month by cutting ${top} in half. That's ${(total - twinTotal).toFixed(0)} kg saved.`;
     try {
+      const { gatewayChat } = await import("./ai-gateway.server");
       message = (await gatewayChat({
         model: "google/gemini-2.5-flash",
         messages: [
