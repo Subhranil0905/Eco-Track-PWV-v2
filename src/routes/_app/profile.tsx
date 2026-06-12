@@ -127,6 +127,17 @@ function Profile() {
             </div>
           </div>
 
+          <Link to="/history" className="leaf-card mt-3 flex items-center gap-3 hover:border-primary/40 transition-colors">
+            <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+              <ChevronRight className="h-4 w-4 text-primary rotate-180" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-sm">Activity history</div>
+              <div className="text-xs text-muted-foreground">Browse, review, and delete past activities</div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+
           <Link to="/notifications" className="leaf-card mt-3 flex items-center gap-3 hover:border-primary/40 transition-colors">
             <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
               <Bell className="h-4 w-4 text-primary" />
@@ -137,6 +148,7 @@ function Profile() {
             </div>
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </Link>
+
         </>
       )}
 

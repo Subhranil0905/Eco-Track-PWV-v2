@@ -1,0 +1,16 @@
+# EcoTrack
+
+> AI-powered personal carbon footprint tracker. Log activities in plain English; get instant emissions, trends, goals, and what-if simulations.
+
+EcoTrack helps individuals understand and reduce their carbon footprint. Users describe activities (e.g. "drove 20 km", "ate chicken biryani") and an AI assistant parses them into structured emissions backed by published emission factors (IPCC, EPA, IEA grid intensities). The app provides a daily dashboard, weekly insights, monthly goals, and a multi-action what-if simulator that projects annual savings.
+
+## Methodology
+
+- Transport: per-km emission factors by mode (gasoline_car 0.170, diesel_car 0.165, public_bus 0.090, train 0.035, flight short-haul 0.245 with 1.9× radiative forcing, flight long-haul 0.150 × 1.9, bike/walk 0).
+- Electricity: kWh × regional grid factor (India 0.716, US 0.371, EU 0.230, global avg 0.475 kg CO2e/kWh).
+- Food (per meal): high-meat 3.5, with-meat 1.8, vegetarian 0.9, vegan 0.5.
+- Purchases: spend-based factors (clothing 0.45, electronics 0.75, services 0.08 kg/USD; smartphone 70, laptop 200 kg/item).
+
+## Pages
+
+- [Home](/): product overview and sign-in.

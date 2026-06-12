@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+Disallow: /auth
+Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /insights
+Disallow: /goals
+Disallow: /simulator
+Disallow: /profile
+Disallow: /notifications
+Disallow: /history
+Disallow: /api/

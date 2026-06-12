@@ -9,10 +9,18 @@ import { useQueryClient } from "@tanstack/react-query";
 import { parseActivity } from "@/lib/ai-parse.functions";
 import { logActivity } from "@/lib/activities.functions";
 import { toast } from "sonner";
-import { Sparkles, Send, Check, Edit3, Car, Zap, UtensilsCrossed, ShoppingBag } from "lucide-react";
+import { Sparkles, Send, Check, Edit3, Car, Zap, UtensilsCrossed, ShoppingBag, X } from "lucide-react";
 import { TRANSPORT_EF, FOOD_MEAL_EF, PURCHASE_EF, equivalent } from "@/lib/emissions";
 
-type Parsed = Awaited<ReturnType<ReturnType<typeof useServerFn<typeof parseActivity>>>>;
+type ParsedActivity = {
+  category: "transport" | "electricity" | "food" | "purchase";
+  sub_type: string;
+  activity_value: number;
+  unit: string;
+  ef: number;
+  emissions: number;
+  summary: string;
+};
 
 export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   return (
@@ -34,7 +42,12 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
   );
 }
 
-const CHIPS = ["I drove 20 km", "2 vegetarian meals", "150 kWh this month", "Bought a $40 shirt"];
+const CHIPS = [
+  "I drove 20 km",
+  "Took the bus to work and ate chicken biryani",
+  "Bought a $40 shirt",
+  "150 kWh this month",
+];
 
 function AiTab({ onDone }: { onDone: () => void }) {
   const parse = useServerFn(parseActivity);
@@ -42,7 +55,8 @@ function AiTab({ onDone }: { onDone: () => void }) {
   const qc = useQueryClient();
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [preview, setPreview] = useState<Parsed | null>(null);
+  const [preview, setPreview] = useState<{ activities: ParsedActivity[]; raw_input: string } | null>(null);
+  const [saving, setSaving] = useState(false);
 
   async function run(t?: string) {
     const input = (t ?? text).trim();
@@ -50,6 +64,10 @@ function AiTab({ onDone }: { onDone: () => void }) {
     setLoading(true);
     try {
       const r = await parse({ data: { text: input } });
+      if (!r.activities.length) {
+        toast.error("Couldn't recognize an activity. Try: 'drove 12 km' or '2 vegetarian meals'.");
+        return;
+      }
       setPreview(r);
     } catch (e) {
       toast.error((e as Error).message);
@@ -58,18 +76,31 @@ function AiTab({ onDone }: { onDone: () => void }) {
     }
   }
 
+  function removeAt(i: number) {
+    if (!preview) return;
+    const next = preview.activities.filter((_, idx) => idx !== i);
+    if (next.length === 0) setPreview(null);
+    else setPreview({ ...preview, activities: next });
+  }
+
   async function confirm() {
     if (!preview) return;
+    setSaving(true);
     try {
-      await log({ data: {
-        category: preview.category as "transport" | "electricity" | "food" | "purchase",
-        sub_type: preview.sub_type,
-        activity_value: preview.activity_value,
-        raw_input: preview.raw_input,
-        source: "ai",
-      }});
-      toast.success("Logged ✓");
+      let ok = 0;
+      for (const a of preview.activities) {
+        await log({ data: {
+          category: a.category,
+          sub_type: a.sub_type,
+          activity_value: a.activity_value,
+          raw_input: preview.raw_input,
+          source: "ai",
+        }});
+        ok++;
+      }
+      toast.success(`Logged ${ok} ${ok === 1 ? "activity" : "activities"} ✓`);
       qc.invalidateQueries({ queryKey: ["activities7"] });
+      qc.invalidateQueries({ queryKey: ["activity-history"] });
       qc.invalidateQueries({ queryKey: ["insights"] });
       qc.invalidateQueries({ queryKey: ["stats"] });
       setPreview(null);
@@ -77,19 +108,42 @@ function AiTab({ onDone }: { onDone: () => void }) {
       onDone();
     } catch (e) {
       toast.error((e as Error).message);
+    } finally {
+      setSaving(false);
     }
   }
 
   if (preview) {
+    const total = preview.activities.reduce((s, a) => s + a.emissions, 0);
     return (
-      <div className="leaf-card">
-        <div className="text-xs uppercase tracking-wider text-primary font-semibold mb-2">✓ Activity detected</div>
-        <p className="text-sm">{preview.summary}</p>
-        <div className="num-display text-3xl mt-3">{preview.emissions.toFixed(2)} <span className="text-sm text-muted-foreground">kg CO₂e</span></div>
-        <div className="text-xs text-muted-foreground mt-1">{equivalent(preview.emissions)}</div>
-        <div className="flex gap-2 mt-4">
-          <Button onClick={confirm} className="flex-1 bg-primary hover:bg-primary-light text-primary-foreground rounded-xl">
-            <Check className="h-4 w-4 mr-1.5" /> Save
+      <div className="space-y-3">
+        <div className="text-xs uppercase tracking-wider text-primary font-semibold">
+          ✓ Detected {preview.activities.length} {preview.activities.length === 1 ? "activity" : "activities"}
+        </div>
+        {preview.activities.map((a, i) => (
+          <div key={i} className="leaf-card-tinted py-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex-1 min-w-0">
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{a.category}</div>
+                <p className="text-sm mt-0.5">{a.summary}</p>
+                <div className="num-display text-lg mt-1">{a.emissions.toFixed(2)} <span className="text-xs text-muted-foreground">kg CO₂e</span></div>
+              </div>
+              {preview.activities.length > 1 && (
+                <button onClick={() => removeAt(i)} className="text-muted-foreground hover:text-warning p-1" aria-label="Remove">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+        <div className="flex items-center justify-between px-1 pt-1">
+          <span className="text-xs text-muted-foreground uppercase tracking-wider">Total</span>
+          <span className="num-display text-xl">{total.toFixed(2)} <span className="text-xs text-muted-foreground">kg</span></span>
+        </div>
+        <div className="text-xs text-muted-foreground">{equivalent(total)}</div>
+        <div className="flex gap-2 pt-2">
+          <Button onClick={confirm} disabled={saving} className="flex-1 bg-primary hover:bg-primary-light text-primary-foreground rounded-xl">
+            <Check className="h-4 w-4 mr-1.5" /> {saving ? "Saving..." : `Save all (${preview.activities.length})`}
           </Button>
           <Button onClick={() => setPreview(null)} variant="outline" className="rounded-xl">
             <Edit3 className="h-4 w-4" />
@@ -111,7 +165,7 @@ function AiTab({ onDone }: { onDone: () => void }) {
       </div>
       <form onSubmit={(e) => { e.preventDefault(); run(); }} className="flex gap-2">
         <Input
-          placeholder="Tell me what you did..."
+          placeholder="Tell me what you did today..."
           value={text}
           onChange={(e) => setText(e.target.value)}
           className="flex-1 h-12 rounded-xl"
@@ -121,6 +175,7 @@ function AiTab({ onDone }: { onDone: () => void }) {
           {loading ? <Sparkles className="h-4 w-4 animate-pulse" /> : <Send className="h-4 w-4" />}
         </Button>
       </form>
+      <p className="text-[11px] text-muted-foreground mt-2">Tip: chain multiple activities in one sentence.</p>
     </div>
   );
 }
@@ -162,6 +217,7 @@ function ManualTab({ onDone }: { onDone: () => void }) {
       }});
       toast.success("Logged ✓");
       qc.invalidateQueries({ queryKey: ["activities7"] });
+      qc.invalidateQueries({ queryKey: ["activity-history"] });
       qc.invalidateQueries({ queryKey: ["insights"] });
       qc.invalidateQueries({ queryKey: ["stats"] });
       setValue("");
