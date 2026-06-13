@@ -50,7 +50,11 @@ export const logActivity = createServerFn({ method: "POST" })
       .select()
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("[logActivity] insert failed:", error.message, "user=", userId);
+      throw new Error(error.message);
+    }
+    console.log(`[logActivity] saved ${data.category}/${data.sub_type} = ${emissions.toFixed(2)}kg for user=${userId}`);
 
     // Fire-and-forget: milestone notification on round counts (10, 25, 50, 100, ...)
     try {

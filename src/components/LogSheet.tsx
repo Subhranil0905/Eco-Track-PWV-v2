@@ -88,24 +88,36 @@ function AiTab({ onDone }: { onDone: () => void }) {
     setSaving(true);
     try {
       let ok = 0;
+      const errors: string[] = [];
       for (const a of preview.activities) {
-        await log({ data: {
-          category: a.category,
-          sub_type: a.sub_type,
-          activity_value: a.activity_value,
-          raw_input: preview.raw_input,
-          source: "ai",
-        }});
-        ok++;
+        try {
+          await log({ data: {
+            category: a.category,
+            sub_type: a.sub_type,
+            activity_value: a.activity_value,
+            raw_input: preview.raw_input,
+            source: "ai",
+          }});
+          ok++;
+        } catch (e) {
+          errors.push((e as Error).message);
+        }
       }
-      toast.success(`Logged ${ok} ${ok === 1 ? "activity" : "activities"} ✓`);
-      qc.invalidateQueries({ queryKey: ["activities7"] });
-      qc.invalidateQueries({ queryKey: ["activity-history"] });
-      qc.invalidateQueries({ queryKey: ["insights"] });
-      qc.invalidateQueries({ queryKey: ["stats"] });
-      setPreview(null);
-      setText("");
-      onDone();
+      if (ok > 0) {
+        toast.success(`Logged ${ok} ${ok === 1 ? "activity" : "activities"} ✓`);
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: ["activities7"] }),
+          qc.invalidateQueries({ queryKey: ["activity-history"] }),
+          qc.invalidateQueries({ queryKey: ["insights"] }),
+          qc.invalidateQueries({ queryKey: ["stats"] }),
+        ]);
+        setPreview(null);
+        setText("");
+        onDone();
+      }
+      if (errors.length) {
+        toast.error(errors[0].includes("Unauthorized") ? "Session expired — please sign in again." : errors[0]);
+      }
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
