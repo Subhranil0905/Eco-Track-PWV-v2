@@ -11,8 +11,8 @@ import { generateInsight } from "@/lib/insights.functions";
 import { generateEcoTwin } from "@/lib/ecotwin.functions";
 import { listNotifications } from "@/lib/notifications.functions";
 import { LogBar } from "@/components/LogBar";
+import { LogSheet } from "@/components/LogSheet";
 import { DashboardSkeleton } from "@/components/Skeletons";
-import { useLogSheet } from "../_app";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
@@ -29,7 +29,7 @@ type Activity = {
 
 function Dashboard() {
   const { userId } = Route.useRouteContext();
-  const { open: openLog } = useLogSheet();
+  const [logOpen, setLogOpen] = useState(false);
 
   const { data: profile } = useQuery({
     queryKey: ["profile", userId],
@@ -105,7 +105,8 @@ function Dashboard() {
       </div>
 
       {/* Log bar — primary entry */}
-      <LogBar onOpen={openLog} />
+      <LogBar onOpen={() => setLogOpen(true)} />
+      <LogSheet open={logOpen} onOpenChange={setLogOpen} />
 
       {/* Today hero */}
       <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="leaf-card mt-4">
