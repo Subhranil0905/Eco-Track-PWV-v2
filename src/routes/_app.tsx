@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tansta
 import { supabase } from "@/integrations/supabase/client";
 import { Home, BarChart3, User, Target, FlaskConical } from "lucide-react";
 import { motion } from "framer-motion";
-import { useEffect, useState, createContext, useContext } from "react";
+import { useState, createContext, useContext } from "react";
 import { LogSheet } from "@/components/LogSheet";
 
 export const Route = createFileRoute("/_app")({
@@ -27,12 +27,6 @@ export const useLogSheet = () => useContext(LogSheetCtx);
 function AppShell() {
   const [logOpen, setLogOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
-
-  useEffect(() => {
-    const openLogSheet = () => setLogOpen(true);
-    window.addEventListener("ecotrack:open-log", openLogSheet);
-    return () => window.removeEventListener("ecotrack:open-log", openLogSheet);
-  }, []);
 
   return (
     <LogSheetCtx.Provider value={{ open: () => setLogOpen(true) }}>
