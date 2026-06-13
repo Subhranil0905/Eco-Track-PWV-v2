@@ -41,8 +41,8 @@ const Output = z.object({
   activities: z.array(z.object({
     category: z.enum(["transport", "electricity", "food", "purchase"]),
     sub_type: z.string().min(1),
-    activity_value: z.number().nonnegative(),
-    summary: z.string(),
+    activity_value: z.coerce.number().nonnegative(),
+    summary: z.string().optional(),
   })).default([]),
 });
 
@@ -67,24 +67,30 @@ export const parseActivity = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { gatewayChat } = await import("./ai-gateway.server");
 
-    const content = await gatewayChat({
-      jsonMode: true,
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: data.text },
-      ],
-    });
+    let content = "";
+    try {
+      content = await gatewayChat({
+        jsonMode: true,
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: data.text },
+        ],
+      });
+    } catch (e) {
+      console.error("[parseActivity] gateway error:", (e as Error).message);
+      throw new Error("AI service unavailable. Try again in a moment.");
+    }
 
     let parsed;
     try {
       const raw = extractJson(content);
-      // Tolerate single-object responses
       const normalized = Array.isArray(raw) ? { activities: raw }
         : (raw as { activities?: unknown }).activities ? raw
         : { activities: [raw] };
       parsed = Output.parse(normalized);
     } catch (e) {
-      throw new Error("AI returned invalid JSON: " + (e as Error).message);
+      console.error("[parseActivity] JSON parse failed:", content.slice(0, 300), (e as Error).message);
+      throw new Error("Couldn't understand AI response. Try rephrasing.");
     }
 
     const { data: profile } = await supabase
@@ -102,10 +108,14 @@ export const parseActivity = createServerFn({ method: "POST" })
           sub_type: a.sub_type,
           activity_value: a.activity_value,
           unit, ef, emissions,
-          summary: a.summary,
+          summary: a.summary ?? `${a.category} · ${a.sub_type} (${a.activity_value} ${unit})`,
         }];
-      } catch { return []; }
+      } catch (e) {
+        console.warn("[parseActivity] skip unknown:", a.category, a.sub_type, (e as Error).message);
+        return [];
+      }
     });
 
+    console.log(`[parseActivity] user=${userId} input="${data.text}" → ${activities.length} activities`);
     return { activities, raw_input: data.text };
   });
