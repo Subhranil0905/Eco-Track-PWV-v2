@@ -2,9 +2,14 @@ import { Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function LogBar({ onOpen }: { onOpen: () => void }) {
+  function openLogSheet() {
+    onOpen();
+    window.dispatchEvent(new Event("ecotrack:open-log"));
+  }
+
   return (
     <motion.button
-      onClick={onOpen}
+      onClick={openLogSheet}
       whileTap={{ scale: 0.98 }}
       aria-label="Log an activity"
       className="w-full mt-2 mb-1 group flex items-center gap-3 h-14 px-4 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:bg-primary/[0.03] transition-all text-left shadow-sm"
