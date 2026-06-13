@@ -1,4 +1,3 @@
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,12 +22,24 @@ type ParsedActivity = {
 };
 
 export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  if (!open) return null;
+
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="max-h-[90vh]">
-        <DrawerHeader>
-          <DrawerTitle className="font-display">Log activity</DrawerTitle>
-        </DrawerHeader>
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="log-activity-title">
+      <button
+        type="button"
+        aria-label="Close log activity"
+        className="absolute inset-0 bg-foreground/30 backdrop-blur-[1px]"
+        onClick={() => onOpenChange(false)}
+      />
+      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md rounded-t-[18px] border border-border bg-background shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="mx-auto mt-3 h-1.5 w-16 rounded-full bg-muted" />
+        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+          <h2 id="log-activity-title" className="font-display text-lg font-semibold">Log activity</h2>
+          <button type="button" onClick={() => onOpenChange(false)} className="h-9 w-9 rounded-full bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
         <Tabs defaultValue="ai" className="px-4 pb-6">
           <TabsList className="w-full">
             <TabsTrigger value="ai" className="flex-1"><Sparkles className="h-3.5 w-3.5 mr-1.5" /> AI Chat</TabsTrigger>
@@ -37,8 +48,8 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
           <TabsContent value="ai" className="mt-4"><AiTab onDone={() => onOpenChange(false)} /></TabsContent>
           <TabsContent value="manual" className="mt-4"><ManualTab onDone={() => onOpenChange(false)} /></TabsContent>
         </Tabs>
-      </DrawerContent>
-    </Drawer>
+      </div>
+    </div>
   );
 }
 

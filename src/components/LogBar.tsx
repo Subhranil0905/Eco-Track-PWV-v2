@@ -1,13 +1,12 @@
 import { Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
 
 export function LogBar({ onOpen }: { onOpen: () => void }) {
   return (
-    <motion.button
+    <button
+      type="button"
       onClick={onOpen}
-      whileTap={{ scale: 0.98 }}
       aria-label="Log an activity"
-      className="w-full mt-2 mb-1 group flex items-center gap-3 h-14 px-4 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:bg-primary/[0.03] transition-all text-left shadow-sm"
+      className="w-full mt-2 mb-1 group flex items-center gap-3 h-14 px-4 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:bg-primary/[0.03] active:scale-[0.98] transition-all text-left shadow-sm"
     >
       <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
         <Sparkles className="h-4 w-4 text-primary" />
@@ -23,6 +22,6 @@ export function LogBar({ onOpen }: { onOpen: () => void }) {
       <kbd className="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border">
         Log
       </kbd>
-    </motion.button>
+    </button>
   );
 }
