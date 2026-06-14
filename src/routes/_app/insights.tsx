@@ -49,7 +49,7 @@ function Insights() {
   const trend = Array.from(byDay.entries()).map(([d, v]) => ({ d: d.slice(5), kg: Number(v.toFixed(1)) }));
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <h1 className="text-2xl font-bold">Insights</h1>
       <p className="text-sm text-muted-foreground mt-1">Your footprint, broken down.</p>
 

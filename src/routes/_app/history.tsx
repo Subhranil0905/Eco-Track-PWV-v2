@@ -73,7 +73,7 @@ function HistoryPage() {
   const dates = Object.keys(groups).sort((a, b) => (a < b ? 1 : -1));
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <div className="flex items-center gap-3 mb-6">
         <Link to="/profile" className="h-9 w-9 rounded-xl bg-surface border border-border flex items-center justify-center" aria-label="Back">
           <ArrowLeft className="h-4 w-4" />

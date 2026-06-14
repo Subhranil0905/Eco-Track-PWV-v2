@@ -52,7 +52,7 @@ function Profile() {
   const diets: string[] = profile?.diet_styles ?? (profile?.diet ? [profile.diet] : []);
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <h1 className="text-2xl font-bold mb-6">Profile</h1>
 
       {isLoading ? (

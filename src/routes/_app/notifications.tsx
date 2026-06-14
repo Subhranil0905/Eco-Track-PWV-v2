@@ -76,7 +76,7 @@ function NotificationsPage() {
   const items = data?.items ?? [];
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <div className="flex items-center gap-2 mb-5">
         <Link to="/dashboard" className="h-9 w-9 -ml-2 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground">
           <ChevronLeft className="h-5 w-5" />
