@@ -98,6 +98,11 @@ function AppShell() {
           transition={{ duration: 0.2, ease: "easeOut" }}
         >
           <Outlet />
+          <footer className="mt-10 pb-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+            Made in India
+            <br />
+            by Subhranil Hazra
+          </footer>
         </motion.div>
 
         {/* Mobile bottom nav */}
