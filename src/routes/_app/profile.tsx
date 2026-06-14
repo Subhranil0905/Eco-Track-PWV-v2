@@ -160,6 +160,10 @@ function Profile() {
         <LogOut className="h-4 w-4 mr-2" /> Log out
       </Button>
 
+      <p className="text-center text-xs text-muted-foreground mt-8">
+        Made in India <span aria-hidden>🇮🇳</span> by Subhranil Hazra
+      </p>
+
       <CarbonProfileSheet open={editOpen} onOpenChange={setEditOpen} userId={userId} profile={profile} />
 
       <AlertDialog open={confirmOut} onOpenChange={setConfirmOut}>
