@@ -32,7 +32,7 @@ export function LogSheet({ open, onOpenChange }: { open: boolean; onOpenChange: 
         className="absolute inset-0 bg-foreground/30 backdrop-blur-[1px]"
         onClick={() => onOpenChange(false)}
       />
-      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md rounded-t-[18px] border border-border bg-background shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="fixed inset-x-0 bottom-0 mx-auto max-w-md lg:max-w-xl rounded-t-[18px] lg:rounded-2xl lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:inset-x-auto border border-border bg-background shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="mx-auto mt-3 h-1.5 w-16 rounded-full bg-muted" />
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <h2 id="log-activity-title" className="font-display text-lg font-semibold">Log activity</h2>
