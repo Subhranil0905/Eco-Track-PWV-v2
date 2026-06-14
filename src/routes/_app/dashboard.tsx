@@ -88,13 +88,13 @@ function Dashboard() {
   })();
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <div className="flex items-center justify-between mb-5">
         <div>
           <div className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" })}</div>
-          <h1 className="text-2xl font-bold mt-1">{greeting}, {profile?.display_name?.split(" ")[0] ?? "friend"} 🌿</h1>
+          <h1 className="text-2xl lg:text-3xl font-bold mt-1">{greeting}, {profile?.display_name?.split(" ")[0] ?? "friend"} 🌿</h1>
         </div>
-        <Link to="/notifications" className="relative h-10 w-10 rounded-full bg-surface border border-border flex items-center justify-center hover:border-primary/40 transition-colors" aria-label="Notifications">
+        <Link to="/notifications" className="relative h-10 w-10 rounded-full bg-surface border border-border flex items-center justify-center hover:border-primary/40 transition-colors lg:hidden" aria-label="Notifications">
           <Bell className="h-4 w-4 text-muted-foreground" />
           {unread > 0 && (
             <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-warning text-[10px] font-bold text-white flex items-center justify-center">
@@ -104,15 +104,19 @@ function Dashboard() {
         </Link>
       </div>
 
-      {/* Log bar — primary entry */}
-      <LogBar onOpen={() => setLogOpen(true)} />
+      {/* Log bar — primary entry (mobile only; desktop has sidebar button) */}
+      <div className="lg:hidden">
+        <LogBar onOpen={() => setLogOpen(true)} />
+      </div>
       <LogSheet open={logOpen} onOpenChange={setLogOpen} />
 
+      <div className="lg:grid lg:grid-cols-3 lg:gap-6 lg:mt-2">
+        <div className="lg:col-span-2 lg:space-y-6">
       {/* Today hero */}
-      <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="leaf-card mt-4">
+      <motion.div initial={{ scale: 0.97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }} className="leaf-card mt-4 lg:mt-0">
         <div className="text-xs text-muted-foreground uppercase tracking-wider">Today's footprint</div>
         <div className="flex items-baseline gap-2 mt-2">
-          <CountUp value={todayKg} className="num-display text-5xl text-foreground" />
+          <CountUp value={todayKg} className="num-display text-5xl lg:text-6xl text-foreground" />
           <span className="text-sm text-muted-foreground">kg CO₂e</span>
         </div>
         <div className="flex items-center gap-1.5 mt-2 text-sm">
@@ -127,12 +131,12 @@ function Dashboard() {
       </motion.div>
 
       {/* Weekly chart */}
-      <div className="mt-6 leaf-card-tinted">
+      <div className="mt-6 lg:mt-0 leaf-card-tinted">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-display font-semibold">This week</h2>
           <span className="text-xs text-muted-foreground num-display">{totalWeek.toFixed(1)} kg total</span>
         </div>
-        <div className="h-40">
+        <div className="h-40 lg:h-56">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={days}>
               <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
@@ -148,7 +152,7 @@ function Dashboard() {
       </div>
 
       {/* Where it goes */}
-      <div className="mt-6">
+      <div className="mt-6 lg:mt-0">
         <h2 className="font-display font-semibold mb-3">Where it goes</h2>
         {totalWeek <= 1 ? (
           <div className="leaf-card text-center py-6">
@@ -171,13 +175,15 @@ function Dashboard() {
           </div>
         )}
       </div>
+        </div>
 
+        <div className="lg:col-span-1 lg:space-y-4">
       <InsightCard hasData={(activities ?? []).length > 0} />
       <EcoTwinCard hasData={(activities ?? []).length > 0} />
 
       <Link
         to="/simulator"
-        className="mt-4 leaf-card-tinted flex items-center justify-between hover:border-primary/40 transition-colors"
+        className="mt-4 lg:mt-0 leaf-card-tinted flex items-center justify-between hover:border-primary/40 transition-colors"
       >
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider text-primary">What-if simulator</div>
@@ -185,6 +191,8 @@ function Dashboard() {
         </div>
         <span className="text-primary">→</span>
       </Link>
+        </div>
+      </div>
     </div>
   );
 }

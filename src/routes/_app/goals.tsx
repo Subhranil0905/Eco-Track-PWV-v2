@@ -58,7 +58,7 @@ function GoalsPage() {
   const onTrack = progress ? progress.used <= progress.target : true;
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-8 pb-4">
+    <div className="max-w-md lg:max-w-6xl mx-auto px-5 lg:px-10 pt-8 lg:pt-10 pb-4">
       <div className="flex items-center gap-2 mb-6">
         <div className="h-9 w-9 rounded-xl bg-primary/10 flex items-center justify-center">
           <Target className="h-4 w-4 text-primary" />
